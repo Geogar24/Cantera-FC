@@ -1,13 +1,12 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#047857">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="Aplicación oficial de gestión deportiva, asistencias, progreso y cuotas sincronizadas de Cantera Fútbol Club.">
-    <title>Cantera FC - Gestión Deportiva</title>
+    <meta name="description" content="Vista previa interactiva de gestión deportiva, asistencias, progreso, cuotas y perfil de entrenador de Cantera Fútbol Club.">
+    <title>Cantera FC - Vista Previa Interactiva</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -78,35 +77,20 @@
             background: #d97706;
         }
     </style>
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <!-- SDK Oficial Supabase JS v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW:', err));
-            });
-        }
-        window.deferredPWA = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            window.deferredPWA = e;
-            window.dispatchEvent(new CustomEvent('pwa-ready'));
-        });
-    </script>
 </head>
 <body x-data="canteraApp()">
 
 <div class="app-shell">
-
+    <!-- Banner informativo de Vista Previa -->
+    <div class="bg-amber-100 border-b border-amber-300 text-amber-950 text-center px-3 py-2 text-[11px] font-extrabold shrink-0">
+        <i class="fa-solid fa-eye mr-1"></i> VISTA PREVIA INTERACTIVA • PRUEBA TODOS LOS CAMBIOS ANTES DE SUBIR A GITHUB
+    </div>
 
     <!-- Barra de Estado Android Simulada (solo visible en escritorio) -->
     <div class="hidden sm:flex justify-between items-center px-6 py-1.5 bg-[#064e3b] text-emerald-100 text-[11px] font-medium shrink-0">
-        <span>5:00 PM • Cantera FC</span>
+        <span x-text="etiquetaSesionActiva + ' • Cantera FC'"></span>
         <div class="flex items-center gap-2">
-            <span class="bg-emerald-950/80 px-1.5 py-0.5 rounded text-[9px] text-amber-300 font-bold">PWA & CLOUD</span>
+            <span class="bg-emerald-950/80 px-1.5 py-0.5 rounded text-[9px] text-amber-300 font-bold">PREVIEW v2</span>
             <i class="fa-solid fa-wifi"></i>
             <i class="fa-solid fa-battery-full"></i>
         </div>
@@ -116,24 +100,24 @@
     <!-- PANTALLA DE INICIO DE SESIÓN CON ROLES DIFERENCIADOS                  -->
     <!-- ===================================================================== -->
     <div x-show="!sesion.autenticado" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#064e3b] via-[#047857] to-slate-900 text-white p-6 overflow-y-auto no-scrollbar">
-        <div class="pt-6 text-center space-y-3">
+        <div class="pt-4 text-center space-y-2.5">
             <div class="w-20 h-20 mx-auto rounded-3xl bg-white/15 backdrop-blur-md border-2 border-amber-400/50 flex items-center justify-center shadow-xl">
                 <i class="fa-solid fa-futbol text-4xl text-amber-300"></i>
             </div>
             <div>
                 <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
-                    Plataforma Oficial
+                    Vista Previa Interactiva
                 </span>
                 <h1 class="text-2xl font-extrabold tracking-tight mt-2">Cantera Fútbol Club</h1>
-                <p class="text-xs text-emerald-100 mt-1">Entrenamientos Lunes y Miércoles • 5:00 PM - 6:30 PM</p>
+                <p class="text-xs text-emerald-100 mt-1">Entrenamientos Lunes y Miércoles • Fecha reprogramable</p>
             </div>
         </div>
 
         <!-- Selector de Rol y Formulario -->
-        <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 my-6">
+        <div class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 my-5">
             <div class="text-center">
                 <h2 class="text-sm font-extrabold text-slate-800">Selecciona tu perfil de acceso</h2>
-                <p class="text-[11px] text-slate-500">Gestión integral y consulta familiar</p>
+                <p class="text-[11px] text-slate-500">Prueba los cambios antes de subirlos a GitHub</p>
             </div>
 
             <!-- Pestañas de Rol -->
@@ -153,9 +137,14 @@
             <!-- Formulario Rol Entrenador / Admin -->
             <div x-show="loginForm.rol === 'admin'" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">PIN de Cuerpo Técnico</label>
-                    <input type="password" x-model="loginForm.pin" placeholder="Ingresa tu PIN de acceso" maxlength="8"
-                           inputmode="numeric" autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-slate-600">PIN de Cuerpo Técnico</label>
+                        <button type="button" @click="loginForm.pin = '2468'" class="text-[10px] font-extrabold text-[#047857] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            Usar PIN 2468
+                        </button>
+                    </div>
+                    <input type="password" x-model="loginForm.pin" placeholder="Ingresa PIN (2468)" maxlength="8"
+                           inputmode="numeric" autocomplete="new-password"
                            @keyup.enter="iniciarSesion()"
                            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-[#047857]">
                 </div>
@@ -175,7 +164,7 @@
 
                 <!-- Accesos rápidos demo para tutores registrados -->
                 <div>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">Tutores ficticios de demostración:</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase mb-1.5">Tutores de prueba:</p>
                     <div class="flex flex-wrap gap-1.5">
                         <template x-for="t in tutoresDisponibles" :key="t">
                             <button type="button" @click="loginForm.identificadorTutor = t"
@@ -193,13 +182,16 @@
 
             <!-- Mensaje de error -->
             <div x-show="loginForm.error" class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-2.5 rounded-xl text-center" x-text="loginForm.error"></div>
+
+            <!-- Nota informativa de prueba -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-[11px] text-slate-600 space-y-1">
+                <p class="font-extrabold text-slate-800"><i class="fa-solid fa-circle-info text-[#047857] mr-1"></i> Modo Vista Previa:</p>
+                <p>Usa el PIN <strong>2468</strong> para probar los nuevos selectores de Año/Mes, Asistencia sin retardos, Cuotas por sesión individual, Categorías por fecha de nacimiento y la pestaña <strong>Coach</strong>.</p>
+            </div>
         </div>
 
-        <div class="text-center text-[11px] text-emerald-200/80 pb-2 space-y-2">
-            <button x-show="puedeInstalar" @click="instalarPWA()" class="mx-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg flex items-center gap-2 transition">
-                <i class="fa-solid fa-download"></i> Instalar App en este Celular
-            </button>
-            <p><i class="fa-solid fa-shield-halved mr-1"></i> Cantera Fútbol Club • Sincronizado en la Nube</p>
+        <div class="text-center text-[11px] text-emerald-200/80 pb-2">
+            <p><i class="fa-solid fa-shield-halved mr-1"></i> Cantera Fútbol Club • Previsualización Local</p>
         </div>
     </div>
 
@@ -223,18 +215,11 @@
                                       x-text="esAdmin ? 'Admin' : 'Tutor'"></span>
                             </div>
                             <p class="text-[11px] text-emerald-100 mt-1 font-medium truncate"
-                               x-text="esAdmin ? 'Lun y Mié • 5:00 PM - 6:30 PM' : 'Familia: ' + sesion.nombreUsuario"></p>
+                               x-text="esAdmin ? (nombreMesActual + ' ' + anioSeleccionado + ' • ' + etiquetaSesionActiva) : ('Familia: ' + sesion.nombreUsuario + ' • ' + etiquetaSesionActiva)"></p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <span :title="nubeEstado" class="px-2 py-1.5 rounded-xl text-[10px] font-extrabold flex items-center gap-1"
-                              :class="nubeConectada ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-400/30' : 'bg-amber-950/60 text-amber-300 border border-amber-400/30'">
-                            <i class="fa-solid" :class="sincronizando ? 'fa-rotate fa-spin' : (nubeConectada ? 'fa-cloud-check' : 'fa-cloud-slash')"></i>
-                        </span>
-                        <button x-show="puedeInstalar" @click="instalarPWA()" title="Instalar App" class="bg-white/20 hover:bg-white/30 text-amber-300 border border-amber-400/40 active:scale-95 transition px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1">
-                            <i class="fa-solid fa-download"></i>
-                        </button>
                         <button x-show="esAdmin" @click="abrirModalNuevo()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95 transition px-3 py-2 rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1">
                             <i class="fa-solid fa-plus"></i> Alumno
                         </button>
@@ -254,7 +239,7 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="opacity-100 translate-y-0"
                  x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="absolute top-20 left-4 right-4 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between text-xs font-semibold z-50 border border-slate-700">
+                 class="absolute top-24 left-4 right-4 bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between text-xs font-semibold z-50 border border-slate-700">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-circle-check text-amber-400 text-base"></i>
                     <span x-text="toast.mensaje"></span>
@@ -278,7 +263,7 @@
                                     <span x-text="esAdmin ? 'Panel Entrenador' : 'Portal Familiar'"></span>
                                 </span>
                                 <h2 class="text-base font-extrabold leading-snug" x-text="esAdmin ? 'Entrenamiento Formativo' : 'Hola, ' + sesion.nombreUsuario"></h2>
-                                <p class="text-xs text-slate-300 mt-1"><i class="fa-regular fa-clock text-amber-400 mr-1"></i> Lunes y Miércoles (5:00 - 6:30 PM)</p>
+                                <p class="text-xs text-slate-300 mt-1"><i class="fa-regular fa-calendar text-amber-400 mr-1"></i> Sesión actual: <span class="font-bold text-white" x-text="etiquetaSesionActiva"></span></p>
                             </div>
                             <button @click="tab = esAdmin ? 'asistencias' : 'progreso'" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3.5 py-3 rounded-2xl shadow-md transition active:scale-95 shrink-0 flex flex-col items-center gap-1">
                                 <i :class="esAdmin ? 'fa-solid fa-clipboard-check' : 'fa-solid fa-chart-line'" class="text-base"></i>
@@ -305,10 +290,10 @@
                                 <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
                                     <i class="fa-solid fa-calendar-check"></i>
                                 </div>
-                                <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full" x-text="semanaSeleccionada.split(' ')[0] + ' ' + semanaSeleccionada.split(' ')[1]"></span>
+                                <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full" x-text="nombreMesActual"></span>
                             </div>
                             <p class="text-2xl font-extrabold text-slate-800 mt-2.5" x-text="porcentajeAsistenciaSemana + '%'"></p>
-                            <p class="text-xs text-slate-500 font-medium">Asistencia Semana</p>
+                            <p class="text-xs text-slate-500 font-medium">Asistencia Periodo</p>
                         </div>
 
                         <div @click="tab = 'cuotas'" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm cursor-pointer hover:border-emerald-400 transition">
@@ -316,10 +301,10 @@
                                 <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                                     <i class="fa-solid fa-wallet"></i>
                                 </div>
-                                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Lun + Mié</span>
+                                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full truncate max-w-[95px]" x-text="etiquetaCuotaActiva"></span>
                             </div>
-                            <p class="text-2xl font-extrabold text-slate-800 mt-2.5" x-text="'$' + resumenCuotasSemana.totalRecaudado.toLocaleString('es-MX')"></p>
-                            <p class="text-xs text-slate-500 font-medium" x-text="esAdmin ? 'Recaudado Semana' : 'Pagado Semana'"></p>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-2.5" x-text="'$' + resumenCuotaDia.totalDia.toLocaleString('es-MX')"></p>
+                            <p class="text-xs text-slate-500 font-medium" x-text="esAdmin ? 'Recaudado Sesión' : 'Pagado Sesión'"></p>
                         </div>
 
                         <div @click="tab = 'progreso'" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm cursor-pointer hover:border-emerald-400 transition">
@@ -332,6 +317,26 @@
                             <p class="text-2xl font-extrabold text-slate-800 mt-2.5" x-text="promedioGeneralProgreso + '%'"></p>
                             <p class="text-xs text-slate-500 font-medium">Promedio Progreso</p>
                         </div>
+                    </div>
+
+                    <!-- Tarjeta rápida del Coach -->
+                    <div @click="tab = 'coach'" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3 cursor-pointer hover:border-emerald-400 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#064e3b] to-[#047857] text-white font-extrabold text-sm flex items-center justify-center overflow-hidden shrink-0 border border-amber-400/50">
+                                <template x-if="coachPerfil.foto">
+                                    <img :src="coachPerfil.foto" alt="Coach" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!coachPerfil.foto">
+                                    <span x-text="obtenerIniciales(coachPerfil.nombre)"></span>
+                                </template>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Cuerpo Técnico</span>
+                                <p class="text-sm font-extrabold text-slate-800 truncate mt-1" x-text="coachPerfil.nombre"></p>
+                                <p class="text-[11px] text-slate-500 truncate" x-text="'FMF: ' + coachPerfil.registroFmf + ' • ' + coachPerfil.especialidad"></p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0"></i>
                     </div>
 
                     <!-- Desglose por Categorías (Admin) -->
@@ -358,7 +363,7 @@
 
                     <!-- Resumen rápido de hijos (Tutor) -->
                     <div x-show="!esAdmin" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                        <h3 class="text-sm font-extrabold text-slate-800">Estado de Mis Jugadores (<span x-text="semanaSeleccionada"></span>)</h3>
+                        <h3 class="text-sm font-extrabold text-slate-800">Estado de Mis Jugadores (<span x-text="nombreMesActual + ' ' + anioSeleccionado"></span>)</h3>
                         <template x-for="hijo in alumnosVisibles" :key="hijo.ID_Alumno">
                             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
                                 <div class="flex items-center justify-between">
@@ -371,56 +376,85 @@
                                     </button>
                                 </div>
                                 <div class="grid grid-cols-2 gap-1.5 text-[10px] font-extrabold">
-                                    <div :class="esFaltaEnDia(hijo.ID_Alumno, 'lunes') ? 'bg-slate-200 text-slate-600' : (getCuotaDia(hijo.ID_Alumno, 'lunes') === 'Pagado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800')" class="px-2.5 py-1.5 rounded-xl flex justify-between">
-                                        <span>Lunes:</span>
-                                        <span x-text="esFaltaEnDia(hijo.ID_Alumno, 'lunes') ? 'Ausente (Sin cobro)' : getCuotaDia(hijo.ID_Alumno, 'lunes')"></span>
+                                    <div :class="esFaltaEnDia(hijo.ID_Alumno, 'lunes') ? 'bg-slate-200 text-slate-600' : (getCuotaDia(hijo.ID_Alumno, 'lunes') === 'Pagado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800')" class="px-2.5 py-1.5 rounded-xl flex flex-col gap-0.5">
+                                        <span class="opacity-75 truncate" x-text="formatearFechaCorta(getFechaSesion('lunes'))"></span>
+                                        <span x-text="esFaltaEnDia(hijo.ID_Alumno, 'lunes') ? 'Sin cobro (Falta)' : getCuotaDia(hijo.ID_Alumno, 'lunes')"></span>
                                     </div>
-                                    <div :class="esFaltaEnDia(hijo.ID_Alumno, 'miercoles') ? 'bg-slate-200 text-slate-600' : (getCuotaDia(hijo.ID_Alumno, 'miercoles') === 'Pagado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800')" class="px-2.5 py-1.5 rounded-xl flex justify-between">
-                                        <span>Miércoles:</span>
-                                        <span x-text="esFaltaEnDia(hijo.ID_Alumno, 'miercoles') ? 'Ausente (Sin cobro)' : getCuotaDia(hijo.ID_Alumno, 'miercoles')"></span>
+                                    <div :class="esFaltaEnDia(hijo.ID_Alumno, 'miercoles') ? 'bg-slate-200 text-slate-600' : (getCuotaDia(hijo.ID_Alumno, 'miercoles') === 'Pagado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800')" class="px-2.5 py-1.5 rounded-xl flex flex-col gap-0.5">
+                                        <span class="opacity-75 truncate" x-text="formatearFechaCorta(getFechaSesion('miercoles'))"></span>
+                                        <span x-text="esFaltaEnDia(hijo.ID_Alumno, 'miercoles') ? 'Sin cobro (Falta)' : getCuotaDia(hijo.ID_Alumno, 'miercoles')"></span>
                                     </div>
                                 </div>
                             </div>
                         </template>
                     </div>
-
-                    <!-- Respaldo y Exportación -->
-                    <div x-show="esAdmin" class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-database text-[#047857] text-sm"></i>
-                                <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Respaldo de Base de Datos</h3>
-                            </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Supabase Cloud Activo</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button @click="exportarCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
-                                <i class="fa-solid fa-file-csv text-emerald-700"></i> Exportar CSV
-                            </button>
-                            <button @click="exportarJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
-                                <i class="fa-solid fa-download text-amber-600"></i> Respaldo JSON
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- ===================================================================== -->
-                <!-- MÓDULO 2: ASISTENCIAS (SINCRONIZADO CON CUOTAS)                       -->
+                <!-- MÓDULO 2: ASISTENCIAS (AÑO/MES DINÁMICOS • SOLO ASISTIÓ Y FALTÓ)      -->
                 <!-- ===================================================================== -->
                 <div x-show="tab === 'asistencias'" class="space-y-4">
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
                         <div class="flex justify-between items-center gap-2">
                             <div>
                                 <h2 class="text-base font-extrabold text-slate-800">Pase de Lista</h2>
-                                <p class="text-[11px] text-slate-500">5:00 PM - 6:30 PM • Vinculado a Cuotas</p>
+                                <p class="text-[11px] font-bold text-[#047857]" x-text="etiquetaSesionActiva"></p>
                             </div>
-                            <select x-model="semanaSeleccionada" @change="cambiarSemana($event.target.value)"
-                                    class="text-xs font-extrabold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
-                                <template x-for="sem in semanasDisponibles" :key="sem">
-                                    <option :value="sem" x-text="sem"></option>
-                                </template>
-                            </select>
+                            <!-- Selectores dinámicos de Año y Mes -->
+                            <div class="flex items-center gap-1.5">
+                                <select x-model.number="anioSeleccionado" @change="cambiarPeriodo()"
+                                        class="text-xs font-extrabold bg-slate-100 border border-slate-200 rounded-xl px-2 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                                    <template x-for="an in aniosDisponibles" :key="an">
+                                        <option :value="an" x-text="an"></option>
+                                    </template>
+                                </select>
+                                <select x-model.number="mesSeleccionado" @change="cambiarPeriodo()"
+                                        class="text-xs font-extrabold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                                    <template x-for="m in mesesNombres" :key="m.idx">
+                                        <option :value="m.idx" x-text="m.nombre"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Selector de Sesión (Lunes / Miércoles) con fecha calculada -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button @click="diaActivo = 'lunes'"
+                                    :class="diaActivo === 'lunes' ? 'bg-[#047857] text-white shadow-sm' : 'bg-slate-100 text-slate-600'"
+                                    class="py-2 px-2.5 rounded-xl text-left transition flex flex-col">
+                                <span class="text-xs font-extrabold flex items-center gap-1">
+                                    <i class="fa-regular fa-calendar"></i> Sesión Lunes
+                                </span>
+                                <span class="text-[10px] opacity-90 truncate" x-text="formatearFechaCorta(getFechaSesion('lunes'))"></span>
+                            </button>
+                            <button @click="diaActivo = 'miercoles'"
+                                    :class="diaActivo === 'miercoles' ? 'bg-[#047857] text-white shadow-sm' : 'bg-slate-100 text-slate-600'"
+                                    class="py-2 px-2.5 rounded-xl text-left transition flex flex-col">
+                                <span class="text-xs font-extrabold flex items-center gap-1">
+                                    <i class="fa-regular fa-calendar"></i> Sesión Miércoles
+                                </span>
+                                <span class="text-[10px] opacity-90 truncate" x-text="formatearFechaCorta(getFechaSesion('miercoles'))"></span>
+                            </button>
+                        </div>
+
+                        <!-- Fecha editable / reprogramable de la sesión seleccionada -->
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-extrabold text-slate-500 uppercase">Fecha de sesión registrada</span>
+                                <span class="text-xs font-extrabold text-slate-800 truncate" x-text="etiquetaSesionActiva"></span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="date" :disabled="!esAdmin"
+                                       :value="getFechaSesion(diaActivo)"
+                                       @change="actualizarFechaSesion(diaActivo, $event.target.value)"
+                                       class="bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                                <button x-show="esAdmin && tieneFechaPersonalizada(diaActivo)" type="button"
+                                        @click="restablecerFechaSesion(diaActivo)"
+                                        title="Restablecer fecha por defecto del mes"
+                                        class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1.5 rounded-xl text-[10px] font-extrabold">
+                                    Reset
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Selector Lunes / Miércoles -->
@@ -445,28 +479,24 @@
                             </template>
                         </div>
 
-                        <!-- Contadores en tiempo real -->
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-2 text-center">
+                        <!-- Contadores en tiempo real (Únicamente Asistencias y Faltas) -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-emerald-50 border border-emerald-200/70 rounded-2xl p-2.5 text-center">
                                 <span class="block text-base font-extrabold text-emerald-700" x-text="resumenAsistencia.presentes"></span>
-                                <span class="text-[10px] font-bold text-emerald-700 uppercase">Presentes</span>
+                                <span class="text-[10px] font-bold text-emerald-700 uppercase">Asistencias</span>
                             </div>
-                            <div class="bg-amber-50 border border-amber-200/70 rounded-2xl p-2 text-center">
-                                <span class="block text-base font-extrabold text-amber-600" x-text="resumenAsistencia.retardos"></span>
-                                <span class="text-[10px] font-bold text-amber-700 uppercase">Retardos</span>
-                            </div>
-                            <div class="bg-rose-50 border border-rose-200/70 rounded-2xl p-2 text-center">
+                            <div class="bg-rose-50 border border-rose-200/70 rounded-2xl p-2.5 text-center">
                                 <span class="block text-base font-extrabold text-rose-600" x-text="resumenAsistencia.faltas"></span>
                                 <span class="text-[10px] font-bold text-rose-700 uppercase">Faltas (Sin cobro)</span>
                             </div>
                         </div>
 
                         <button x-show="esAdmin" @click="marcarTodosPresentes()" class="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-[#047857] border border-emerald-200 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-check-double"></i> Marcar Todos Presentes (<span x-text="catAsistencia"></span>)
+                            <i class="fa-solid fa-check-double"></i> Marcar Todos Asistió (<span x-text="catAsistencia"></span>)
                         </button>
                     </div>
 
-                    <!-- Lista de Alumnos para Pase de Lista -->
+                    <!-- Lista de Alumnos para Pase de Lista (Solo Asistió / Faltó) -->
                     <div class="space-y-2.5">
                         <template x-for="alumno in alumnosAsistenciaFiltrados" :key="alumno.ID_Alumno">
                             <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
@@ -484,15 +514,11 @@
                                     <button @click="esAdmin && marcarAsistencia(alumno.ID_Alumno, 'P')"
                                             :disabled="!esAdmin"
                                             :class="getEstadoAsistencia(alumno.ID_Alumno, diaActivo) === 'P' ? 'bg-emerald-600 text-white shadow-sm scale-105' : 'bg-slate-100 text-slate-500'"
-                                            class="w-9 h-9 rounded-xl font-extrabold text-xs transition flex items-center justify-center">P</button>
-                                    <button @click="esAdmin && marcarAsistencia(alumno.ID_Alumno, 'R')"
-                                            :disabled="!esAdmin"
-                                            :class="getEstadoAsistencia(alumno.ID_Alumno, diaActivo) === 'R' ? 'bg-amber-500 text-white shadow-sm scale-105' : 'bg-slate-100 text-slate-500'"
-                                            class="w-9 h-9 rounded-xl font-extrabold text-xs transition flex items-center justify-center">R</button>
+                                            class="px-3 h-9 rounded-xl font-extrabold text-xs transition flex items-center justify-center">Asistió</button>
                                     <button @click="esAdmin && marcarAsistencia(alumno.ID_Alumno, 'F')"
                                             :disabled="!esAdmin"
                                             :class="getEstadoAsistencia(alumno.ID_Alumno, diaActivo) === 'F' ? 'bg-rose-600 text-white shadow-sm scale-105' : 'bg-slate-100 text-slate-500'"
-                                            class="w-9 h-9 rounded-xl font-extrabold text-xs transition flex items-center justify-center">F</button>
+                                            class="px-3 h-9 rounded-xl font-extrabold text-xs transition flex items-center justify-center">Faltó</button>
                                 </div>
                             </div>
                         </template>
@@ -504,27 +530,88 @@
                 </div>
 
                 <!-- ===================================================================== -->
-                <!-- MÓDULO 3: CUOTAS (SINCRONIZADAS CON ASISTENCIAS Y SEPARADAS POR DÍA)  -->
+                <!-- MÓDULO 3: CUOTAS SEPARADAS POR SESIÓN (SOLO EL DÍA SELECCIONADO)      -->
                 <!-- ===================================================================== -->
                 <div x-show="tab === 'cuotas'" class="space-y-4">
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
                         <div class="flex justify-between items-center gap-2">
                             <div>
                                 <h2 class="text-base font-extrabold text-slate-800">Cuotas por Sesión</h2>
-                                <p class="text-[11px] text-slate-500">Si faltó ("F"), no se genera cobro</p>
+                                <p class="text-[11px] font-bold text-[#047857]" x-text="etiquetaCuotaActiva"></p>
                             </div>
-                            <select x-model="semanaSeleccionada" @change="cambiarSemana($event.target.value)"
-                                    class="text-xs font-extrabold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
-                                <template x-for="sem in semanasDisponibles" :key="sem">
-                                    <option :value="sem" x-text="sem"></option>
-                                </template>
-                            </select>
+                            <!-- Selectores dinámicos de Año y Mes -->
+                            <div class="flex items-center gap-1.5">
+                                <select x-model.number="anioSeleccionado" @change="cambiarPeriodo()"
+                                        class="text-xs font-extrabold bg-slate-100 border border-slate-200 rounded-xl px-2 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                                    <template x-for="an in aniosDisponibles" :key="an">
+                                        <option :value="an" x-text="an"></option>
+                                    </template>
+                                </select>
+                                <select x-model.number="mesSeleccionado" @change="cambiarPeriodo()"
+                                        class="text-xs font-extrabold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                                    <template x-for="m in mesesNombres" :key="m.idx">
+                                        <option :value="m.idx" x-text="m.nombre"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Selector de sesión (Lunes / Miércoles) con fecha real del periodo -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button @click="diaCuotaActivo = 'lunes'"
+                                    :class="diaCuotaActivo === 'lunes' ? 'bg-[#047857] text-white shadow-sm' : 'bg-slate-100 text-slate-600'"
+                                    class="py-2 px-2.5 rounded-xl text-left transition flex flex-col">
+                                <span class="text-xs font-extrabold flex items-center gap-1">
+                                    <i class="fa-solid fa-coins"></i> Sesión Lunes
+                                </span>
+                                <span class="text-[10px] opacity-90 truncate" x-text="formatearFechaCorta(getFechaSesion('lunes'))"></span>
+                            </button>
+                            <button @click="diaCuotaActivo = 'miercoles'"
+                                    :class="diaCuotaActivo === 'miercoles' ? 'bg-[#047857] text-white shadow-sm' : 'bg-slate-100 text-slate-600'"
+                                    class="py-2 px-2.5 rounded-xl text-left transition flex flex-col">
+                                <span class="text-xs font-extrabold flex items-center gap-1">
+                                    <i class="fa-solid fa-coins"></i> Sesión Miércoles
+                                </span>
+                                <span class="text-[10px] opacity-90 truncate" x-text="formatearFechaCorta(getFechaSesion('miercoles'))"></span>
+                            </button>
+                        </div>
+
+                        <!-- Selector de fechas del mes y campo editable para reprogramar sesión -->
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-extrabold text-slate-500 uppercase">Día y fecha de la sesión</span>
+                                    <span class="text-xs font-extrabold text-slate-800 truncate" x-text="etiquetaCuotaActiva"></span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <input type="date" :disabled="!esAdmin"
+                                           :value="getFechaSesion(diaCuotaActivo)"
+                                           @change="actualizarFechaSesion(diaCuotaActivo, $event.target.value)"
+                                           class="bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                                    <button x-show="esAdmin && tieneFechaPersonalizada(diaCuotaActivo)" type="button"
+                                            @click="restablecerFechaSesion(diaCuotaActivo)"
+                                            title="Restablecer fecha por defecto del mes"
+                                            class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1.5 rounded-xl text-[10px] font-extrabold">
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+                            <div x-show="esAdmin" class="flex items-center gap-2 pt-1 border-t border-slate-200/70">
+                                <span class="text-[10px] font-bold text-slate-500 shrink-0">Reprogramar a fecha del mes:</span>
+                                <select :value="getFechaSesion(diaCuotaActivo)"
+                                        @change="actualizarFechaSesion(diaCuotaActivo, $event.target.value)"
+                                        class="flex-1 bg-white border border-slate-200 rounded-xl px-2 py-1 text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#047857] truncate">
+                                    <template x-for="op in opcionesDiasMes" :key="op.fecha">
+                                        <option :value="op.fecha" x-text="op.etiqueta"></option>
+                                    </template>
+                                </select>
+                            </div>
                         </div>
 
                         <!-- Costo por sesión configurable -->
                         <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-2xl">
                             <span class="text-xs font-bold text-slate-600">
-                                <i class="fa-solid fa-tag text-[#047857] mr-1"></i> Costo por clase (MXN):
+                                <i class="fa-solid fa-tag text-[#047857] mr-1"></i> Costo por sesión (MXN):
                             </span>
                             <div class="flex items-center gap-1">
                                 <span class="text-xs font-extrabold text-slate-500">$</span>
@@ -535,106 +622,110 @@
                             </div>
                         </div>
 
-                        <!-- Resumen Lunes / Miércoles / Total Recaudado (excluyendo ausencias) -->
+                        <!-- Resumen exclusivo de la sesión seleccionada (no suma ambos días) -->
                         <div class="grid grid-cols-3 gap-2">
                             <div class="bg-emerald-50 border border-emerald-200/80 p-2.5 rounded-2xl text-center">
-                                <span class="block text-[10px] font-extrabold text-emerald-700 uppercase">Lunes</span>
-                                <span class="block text-base font-extrabold text-emerald-900 mt-0.5" x-text="resumenCuotasSemana.lunesPagados + '/' + resumenCuotasSemana.lunesActivos"></span>
-                                <span class="block text-[10px] font-semibold text-emerald-700" x-text="'$' + (resumenCuotasSemana.lunesPagados * costoPorSesion).toLocaleString('es-MX')"></span>
-                            </div>
-                            <div class="bg-teal-50 border border-teal-200/80 p-2.5 rounded-2xl text-center">
-                                <span class="block text-[10px] font-extrabold text-teal-700 uppercase">Miércoles</span>
-                                <span class="block text-base font-extrabold text-teal-900 mt-0.5" x-text="resumenCuotasSemana.miercolesPagados + '/' + resumenCuotasSemana.miercolesActivos"></span>
-                                <span class="block text-[10px] font-semibold text-teal-700" x-text="'$' + (resumenCuotasSemana.miercolesPagados * costoPorSesion).toLocaleString('es-MX')"></span>
+                                <span class="block text-[10px] font-extrabold text-emerald-700 uppercase">Pagados</span>
+                                <span class="block text-base font-extrabold text-emerald-900 mt-0.5" x-text="resumenCuotaDia.pagados + '/' + resumenCuotaDia.activos"></span>
+                                <span class="block text-[10px] font-semibold text-emerald-700 truncate" x-text="formatearFechaCorta(getFechaSesion(diaCuotaActivo))"></span>
                             </div>
                             <div class="bg-amber-50 border border-amber-200/80 p-2.5 rounded-2xl text-center">
-                                <span class="block text-[10px] font-extrabold text-amber-700 uppercase">Recaudado</span>
-                                <span class="block text-base font-extrabold text-amber-900 mt-0.5" x-text="'$' + resumenCuotasSemana.totalRecaudado.toLocaleString('es-MX')"></span>
-                                <span class="block text-[10px] font-semibold text-amber-700" x-text="resumenCuotasSemana.sesionesPendientes + ' pend.'"></span>
+                                <span class="block text-[10px] font-extrabold text-amber-700 uppercase">Pendientes</span>
+                                <span class="block text-base font-extrabold text-amber-900 mt-0.5" x-text="resumenCuotaDia.pendientes"></span>
+                                <span class="block text-[10px] font-semibold text-amber-700">Por cobrar</span>
+                            </div>
+                            <div class="bg-slate-900 text-white p-2.5 rounded-2xl text-center">
+                                <span class="block text-[10px] font-extrabold text-amber-300 uppercase">Total Sesión</span>
+                                <span class="block text-base font-extrabold mt-0.5" x-text="'$' + resumenCuotaDia.totalDia.toLocaleString('es-MX')"></span>
+                                <span class="block text-[10px] text-emerald-200 truncate" x-text="formatearFechaCorta(getFechaSesion(diaCuotaActivo))"></span>
                             </div>
                         </div>
 
-                        <!-- Filtros por estado real -->
+                        <!-- Selector independiente del día de sesión a cobrar -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button @click="diaCuotaActivo = 'lunes'"
+                                    :class="diaCuotaActivo === 'lunes' ? 'bg-[#047857] text-white shadow-sm' : 'bg-slate-100 text-slate-600'"
+                                    class="py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-coins"></i> Sesión Lunes
+                            </button>
+                            <button @click="diaCuotaActivo = 'miercoles'"
+                                    :class="diaCuotaActivo === 'miercoles' ? 'bg-[#047857] text-white shadow-sm' : 'bg-slate-100 text-slate-600'"
+                                    class="py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-coins"></i> Sesión Miércoles
+                            </button>
+                        </div>
+
+                        <!-- Costo por sesión configurable -->
+                        <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-2xl">
+                            <span class="text-xs font-bold text-slate-600">
+                                <i class="fa-solid fa-tag text-[#047857] mr-1"></i> Costo por sesión (MXN):
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-xs font-extrabold text-slate-500">$</span>
+                                <input type="number" min="0" step="10" :disabled="!esAdmin"
+                                       x-model.number="costoPorSesion"
+                                       @change="guardarEnStorage()"
+                                       class="w-20 bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-right text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                            </div>
+                        </div>
+
+                        <!-- Resumen exclusivo de la sesión seleccionada (no suma ambos días) -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-emerald-50 border border-emerald-200/80 p-2.5 rounded-2xl text-center">
+                                <span class="block text-[10px] font-extrabold text-emerald-700 uppercase">Pagados (<span x-text="diaCuotaActivo === 'lunes' ? 'Lun' : 'Mié'"></span>)</span>
+                                <span class="block text-base font-extrabold text-emerald-900 mt-0.5" x-text="resumenCuotaDia.pagados + '/' + resumenCuotaDia.activos"></span>
+                                <span class="block text-[10px] font-semibold text-emerald-700">Sesión actual</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200/80 p-2.5 rounded-2xl text-center">
+                                <span class="block text-[10px] font-extrabold text-amber-700 uppercase">Pendientes</span>
+                                <span class="block text-base font-extrabold text-amber-900 mt-0.5" x-text="resumenCuotaDia.pendientes"></span>
+                                <span class="block text-[10px] font-semibold text-amber-700">Por cobrar</span>
+                            </div>
+                            <div class="bg-slate-900 text-white p-2.5 rounded-2xl text-center">
+                                <span class="block text-[10px] font-extrabold text-amber-300 uppercase">Total Sesión</span>
+                                <span class="block text-base font-extrabold mt-0.5" x-text="'$' + resumenCuotaDia.totalDia.toLocaleString('es-MX')"></span>
+                                <span class="block text-[10px] text-emerald-200" x-text="diaCuotaActivo === 'lunes' ? 'Solo Lunes' : 'Solo Miércoles'"></span>
+                            </div>
+                        </div>
+
+                        <!-- Filtros por estado de la sesión activa -->
                         <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
                             <button @click="filtroCuota = 'Todos'" :class="filtroCuota === 'Todos' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Todos</button>
-                            <button @click="filtroCuota = 'Con_Pendientes'" :class="filtroCuota === 'Con_Pendientes' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Con Pendientes</button>
-                            <button @click="filtroCuota = 'Al_Corriente'" :class="filtroCuota === 'Al_Corriente' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Al Corriente</button>
-                            <button @click="filtroCuota = 'Con_Faltas'" :class="filtroCuota === 'Con_Faltas' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Con Faltas</button>
+                            <button @click="filtroCuota = 'Pendiente'" :class="filtroCuota === 'Pendiente' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Pendiente</button>
+                            <button @click="filtroCuota = 'Pagado'" :class="filtroCuota === 'Pagado' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Pagado</button>
+                            <button @click="filtroCuota = 'Ausente'" :class="filtroCuota === 'Ausente' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Sin cobro (Falta)</button>
                         </div>
                     </div>
 
-                    <!-- Tarjetas por Alumno con Lunes y Miércoles independientes y sincronizados con Falta ("F") -->
-                    <div class="space-y-3">
+                    <!-- Tarjetas por Alumno mostrando únicamente el día de sesión activo -->
+                    <div class="space-y-2.5">
                         <template x-for="alumno in alumnosCuotasFiltrados" :key="alumno.ID_Alumno">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-[10px] font-extrabold bg-emerald-50 text-[#047857] px-2 py-0.5 rounded-md border border-emerald-200" x-text="alumno.Categoria"></span>
-                                            <p class="text-sm font-extrabold text-slate-800 truncate" x-text="alumno.Nombre_Completo"></p>
-                                        </div>
-                                        <p class="text-[11px] text-slate-400 mt-0.5 truncate" x-text="'Tutor: ' + (alumno.Nombre_Tutor || 'No registrado')"></p>
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] font-extrabold bg-emerald-50 text-[#047857] px-2 py-0.5 rounded-md border border-emerald-200" x-text="alumno.Categoria"></span>
+                                        <p class="text-sm font-extrabold text-slate-800 truncate" x-text="alumno.Nombre_Completo"></p>
                                     </div>
-                                    <span class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl shrink-0"
-                                          x-text="'$' + calcularPagadoAlumnoSemana(alumno.ID_Alumno) + ' / $' + calcularCorrespondienteAlumnoSemana(alumno.ID_Alumno)"></span>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 truncate" x-text="'Tutor: ' + (alumno.Nombre_Tutor || 'No registrado')"></p>
                                 </div>
 
-                                <!-- Dos controles independientes: Lunes y Miércoles -->
-                                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                                    <!-- SESIÓN LUNES -->
-                                    <template x-if="esFaltaEnDia(alumno.ID_Alumno, 'lunes')">
-                                        <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-100 text-slate-500 flex flex-col items-start text-left opacity-85">
-                                            <div class="w-full flex items-center justify-between">
-                                                <span class="text-[11px] font-extrabold uppercase tracking-wide">Lunes</span>
-                                                <i class="fa-solid fa-ban text-xs text-slate-400"></i>
-                                            </div>
-                                            <span class="text-xs font-extrabold mt-1 text-slate-600">Ausente (Sin cobro)</span>
-                                            <span class="text-[10px]">Falta registrada</span>
-                                        </div>
-                                    </template>
-                                    <template x-if="!esFaltaEnDia(alumno.ID_Alumno, 'lunes')">
-                                        <button @click="esAdmin && togglePagoDia(alumno.ID_Alumno, 'lunes')"
-                                                :disabled="!esAdmin"
-                                                :class="getCuotaDia(alumno.ID_Alumno, 'lunes') === 'Pagado'
-                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                                                    : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'"
-                                                class="p-2.5 rounded-2xl border transition active:scale-95 flex flex-col items-start text-left">
-                                            <div class="w-full flex items-center justify-between">
-                                                <span class="text-[11px] font-extrabold uppercase tracking-wide">Lunes</span>
-                                                <i :class="getCuotaDia(alumno.ID_Alumno, 'lunes') === 'Pagado' ? 'fa-solid fa-circle-check' : 'fa-regular fa-clock'" class="text-sm"></i>
-                                            </div>
-                                            <span class="text-xs font-extrabold mt-1" x-text="getCuotaDia(alumno.ID_Alumno, 'lunes')"></span>
-                                            <span class="text-[10px] opacity-85" x-text="'$' + costoPorSesion + ' MXN'"></span>
-                                        </button>
-                                    </template>
+                                <template x-if="esFaltaEnDia(alumno.ID_Alumno, diaCuotaActivo)">
+                                    <span class="px-3 py-2 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-extrabold shrink-0">
+                                        <i class="fa-solid fa-ban mr-1"></i> Sin cobro (Falta)
+                                    </span>
+                                </template>
 
-                                    <!-- SESIÓN MIÉRCOLES -->
-                                    <template x-if="esFaltaEnDia(alumno.ID_Alumno, 'miercoles')">
-                                        <div class="p-2.5 rounded-2xl border border-slate-200 bg-slate-100 text-slate-500 flex flex-col items-start text-left opacity-85">
-                                            <div class="w-full flex items-center justify-between">
-                                                <span class="text-[11px] font-extrabold uppercase tracking-wide">Miércoles</span>
-                                                <i class="fa-solid fa-ban text-xs text-slate-400"></i>
-                                            </div>
-                                            <span class="text-xs font-extrabold mt-1 text-slate-600">Ausente (Sin cobro)</span>
-                                            <span class="text-[10px]">Falta registrada</span>
-                                        </div>
-                                    </template>
-                                    <template x-if="!esFaltaEnDia(alumno.ID_Alumno, 'miercoles')">
-                                        <button @click="esAdmin && togglePagoDia(alumno.ID_Alumno, 'miercoles')"
-                                                :disabled="!esAdmin"
-                                                :class="getCuotaDia(alumno.ID_Alumno, 'miercoles') === 'Pagado'
-                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                                                    : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'"
-                                                class="p-2.5 rounded-2xl border transition active:scale-95 flex flex-col items-start text-left">
-                                            <div class="w-full flex items-center justify-between">
-                                                <span class="text-[11px] font-extrabold uppercase tracking-wide">Miércoles</span>
-                                                <i :class="getCuotaDia(alumno.ID_Alumno, 'miercoles') === 'Pagado' ? 'fa-solid fa-circle-check' : 'fa-regular fa-clock'" class="text-sm"></i>
-                                            </div>
-                                            <span class="text-xs font-extrabold mt-1" x-text="getCuotaDia(alumno.ID_Alumno, 'miercoles')"></span>
-                                            <span class="text-[10px] opacity-85" x-text="'$' + costoPorSesion + ' MXN'"></span>
-                                        </button>
-                                    </template>
-                                </div>
+                                <template x-if="!esFaltaEnDia(alumno.ID_Alumno, diaCuotaActivo)">
+                                    <button @click="esAdmin && togglePagoDia(alumno.ID_Alumno, diaCuotaActivo)"
+                                            :disabled="!esAdmin"
+                                            :class="getCuotaDia(alumno.ID_Alumno, diaCuotaActivo) === 'Pagado'
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                                                : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'"
+                                            class="px-3.5 py-2 rounded-xl border transition active:scale-95 text-right shrink-0">
+                                        <span class="block text-xs font-extrabold" x-text="getCuotaDia(alumno.ID_Alumno, diaCuotaActivo)"></span>
+                                        <span class="block text-[10px] opacity-85" x-text="'$' + costoPorSesion + ' MXN'"></span>
+                                    </button>
+                                </template>
                             </div>
                         </template>
                     </div>
@@ -786,7 +877,7 @@
                 </div>
 
                 <!-- ===================================================================== -->
-                <!-- MÓDULO 5: ALUMNOS (DIRECTORIO Y ALTAS)                                -->
+                <!-- MÓDULO 5: ALUMNOS (DIRECTORIO Y CATEGORÍAS POR FECHA DE NACIMIENTO)   -->
                 <!-- ===================================================================== -->
                 <div x-show="tab === 'alumnos'" class="space-y-4">
                     <!-- Buscador -->
@@ -820,8 +911,8 @@
                                             <i class="fa-solid fa-user-shield text-slate-400 mr-1"></i>
                                             <span x-text="alumno.Nombre_Tutor || 'No registrado'"></span>
                                         </p>
-                                        <p x-show="alumno.Telefono_Tutor" class="text-[11px] text-emerald-700 font-semibold mt-0.5">
-                                            <i class="fa-solid fa-phone mr-1"></i><span x-text="alumno.Telefono_Tutor"></span>
+                                        <p x-show="alumno.Fecha_Nacimiento" class="text-[11px] text-slate-500 mt-0.5">
+                                            <i class="fa-solid fa-cake-candles text-amber-500 mr-1"></i><span x-text="alumno.Fecha_Nacimiento"></span>
                                         </p>
                                     </div>
                                 </div>
@@ -834,36 +925,126 @@
                     </div>
                 </div>
 
+                <!-- ===================================================================== -->
+                <!-- MÓDULO 6: PERFIL DEL ENTRENADOR (EDITABLE + FOTO)                     -->
+                <!-- ===================================================================== -->
+                <div x-show="tab === 'coach'" class="space-y-4">
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-800">Perfil del Entrenador</h2>
+                                <p class="text-[11px] text-slate-500">Datos oficiales del cuerpo técnico</p>
+                            </div>
+                            <button x-show="esAdmin" @click="editandoCoach = !editandoCoach"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1"
+                                    :class="editandoCoach ? 'bg-slate-200 text-slate-800' : 'bg-emerald-50 text-[#047857] border border-emerald-200'">
+                                <i class="fa-solid" :class="editandoCoach ? 'fa-xmark' : 'fa-pen-to-square'"></i>
+                                <span x-text="editandoCoach ? 'Cancelar' : 'Editar'"></span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-[#064e3b] to-[#047857] border-2 border-amber-400/60 overflow-hidden flex items-center justify-center text-white shrink-0 shadow-md">
+                                <template x-if="coachPerfil.foto">
+                                    <img :src="coachPerfil.foto" alt="Foto del entrenador" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!coachPerfil.foto">
+                                    <span class="text-2xl font-extrabold" x-text="obtenerIniciales(coachPerfil.nombre)"></span>
+                                </template>
+                            </div>
+                            <div class="space-y-1.5 min-w-0">
+                                <p class="text-sm font-extrabold text-slate-800 truncate" x-text="coachPerfil.nombre"></p>
+                                <p class="text-xs font-semibold text-[#047857]" x-text="coachPerfil.especialidad"></p>
+                                <p class="text-[11px] font-bold text-slate-500">Registro FMF: <span class="text-slate-800" x-text="coachPerfil.registroFmf"></span></p>
+                                <div x-show="esAdmin" class="pt-1 flex items-center gap-2">
+                                    <label class="cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 shadow-xs transition">
+                                        <i class="fa-solid fa-camera"></i> Cargar foto
+                                        <input type="file" accept="image/*" @change="subirFotoCoach($event)" class="hidden">
+                                    </label>
+                                    <button x-show="coachPerfil.foto" type="button" @click="quitarFotoCoach()" class="text-[11px] font-bold text-rose-600 hover:underline">
+                                        Quitar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vista de lectura -->
+                        <div x-show="!editandoCoach" class="space-y-2.5 pt-1">
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                <span class="block text-[10px] font-extrabold text-slate-400 uppercase">Coach</span>
+                                <span class="text-xs font-bold text-slate-800" x-text="coachPerfil.nombre"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <span class="block text-[10px] font-extrabold text-slate-400 uppercase">Registro FMF</span>
+                                    <span class="text-xs font-bold text-slate-800" x-text="coachPerfil.registroFmf"></span>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <span class="block text-[10px] font-extrabold text-slate-400 uppercase">Especialidad</span>
+                                    <span class="text-xs font-bold text-slate-800" x-text="coachPerfil.especialidad"></span>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100" x-show="coachPerfil.notas">
+                                <span class="block text-[10px] font-extrabold text-slate-400 uppercase">Notas / Trayectoria</span>
+                                <span class="text-xs text-slate-700" x-text="coachPerfil.notas"></span>
+                            </div>
+                        </div>
+
+                        <!-- Formulario de edición -->
+                        <div x-show="editandoCoach && esAdmin" class="space-y-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Nombre completo del Coach</label>
+                                <input type="text" x-model="coachPerfil.nombre" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Registro FMF</label>
+                                <input type="text" x-model="coachPerfil.registroFmf" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Especialidad / Cargo</label>
+                                <input type="text" x-model="coachPerfil.especialidad" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Notas adicionales</label>
+                                <textarea rows="2" x-model="coachPerfil.notas" placeholder="Certificaciones, trayectoria o contacto..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#047857]"></textarea>
+                            </div>
+                            <button @click="guardarPerfilCoach()" class="w-full bg-[#047857] hover:bg-[#064e3b] text-white font-extrabold py-3 rounded-2xl shadow-md text-xs transition">
+                                <i class="fa-solid fa-floppy-disk mr-1 text-amber-300"></i> Guardar Datos del Entrenador
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
             </main>
 
             <!-- ===================================================================== -->
-            <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (5 PESTAÑAS)                        -->
+            <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (6 PESTAÑAS)                        -->
             <!-- ===================================================================== -->
-            <nav class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-5 items-center shrink-0 z-20">
+            <nav class="bg-white border-t border-slate-200 px-1.5 py-2 grid grid-cols-6 items-center shrink-0 z-20">
                 <button @click="tab = 'inicio'" :class="tab === 'inicio' ? 'text-[#047857]' : 'text-slate-400 hover:text-slate-600'" class="flex flex-col items-center gap-1 py-1 transition">
-                    <i class="fa-solid fa-house text-base"></i>
-                    <span class="text-[10px] font-extrabold">Inicio</span>
+                    <i class="fa-solid fa-house text-sm"></i>
+                    <span class="text-[9px] font-extrabold">Inicio</span>
                 </button>
-
                 <button @click="tab = 'asistencias'" :class="tab === 'asistencias' ? 'text-[#047857]' : 'text-slate-400 hover:text-slate-600'" class="flex flex-col items-center gap-1 py-1 transition">
-                    <i class="fa-solid fa-clipboard-user text-base"></i>
-                    <span class="text-[10px] font-extrabold">Asistencias</span>
+                    <i class="fa-solid fa-clipboard-user text-sm"></i>
+                    <span class="text-[9px] font-extrabold">Asist.</span>
                 </button>
-
                 <button @click="tab = 'cuotas'" :class="tab === 'cuotas' ? 'text-[#047857]' : 'text-slate-400 hover:text-slate-600'" class="flex flex-col items-center gap-1 py-1 transition relative">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 absolute top-0.5 right-4"></span>
-                    <i class="fa-solid fa-wallet text-base"></i>
-                    <span class="text-[10px] font-extrabold">Cuotas</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 absolute top-0.5 right-3"></span>
+                    <i class="fa-solid fa-wallet text-sm"></i>
+                    <span class="text-[9px] font-extrabold">Cuotas</span>
                 </button>
-
                 <button @click="tab = 'progreso'" :class="tab === 'progreso' ? 'text-[#047857]' : 'text-slate-400 hover:text-slate-600'" class="flex flex-col items-center gap-1 py-1 transition">
-                    <i class="fa-solid fa-chart-line text-base"></i>
-                    <span class="text-[10px] font-extrabold">Progreso</span>
+                    <i class="fa-solid fa-chart-line text-sm"></i>
+                    <span class="text-[9px] font-extrabold">Progreso</span>
                 </button>
-
                 <button @click="tab = 'alumnos'" :class="tab === 'alumnos' ? 'text-[#047857]' : 'text-slate-400 hover:text-slate-600'" class="flex flex-col items-center gap-1 py-1 transition">
-                    <i class="fa-solid fa-users text-base"></i>
-                    <span class="text-[10px] font-extrabold">Alumnos</span>
+                    <i class="fa-solid fa-users text-sm"></i>
+                    <span class="text-[9px] font-extrabold">Alumnos</span>
+                </button>
+                <button @click="tab = 'coach'" :class="tab === 'coach' ? 'text-[#047857]' : 'text-slate-400 hover:text-slate-600'" class="flex flex-col items-center gap-1 py-1 transition">
+                    <i class="fa-solid fa-id-badge text-sm"></i>
+                    <span class="text-[9px] font-extrabold">Coach</span>
                 </button>
             </nav>
         </div>
@@ -890,7 +1071,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Fecha Nacimiento</label>
-                        <input type="date" :disabled="!esAdmin" x-model="formAlumno.Fecha_Nacimiento" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                        <input type="date" :disabled="!esAdmin" x-model="formAlumno.Fecha_Nacimiento" @change="sugerirCategoriaPorFecha(formAlumno.Fecha_Nacimiento)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#047857]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Categoría *</label>
@@ -901,11 +1082,14 @@
                         </select>
                     </div>
                 </div>
+                <p class="text-[10px] text-[#047857] font-semibold -mt-1">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Al elegir la fecha de nacimiento se sugiere la categoría según el año seleccionado (<span x-text="anioSeleccionado"></span>), y puedes ajustarla manualmente.
+                </p>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Tutor</label>
-                        <input type="text" :disabled="!esAdmin" x-model="formAlumno.Nombre_Tutor" placeholder="Ej. Jessica Almonte" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]">
+                        <input type="text" :disabled="!esAdmin" x-model="formAlumno.Nombre_Tutor" placeholder="Ej. Tutor Demo" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#047857]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Estatus</label>
@@ -936,85 +1120,205 @@
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- CONFIGURACIÓN LISTA PARA FIREBASE FIRESTORE                               -->
-<!-- ========================================================================= -->
-<script>
-    const SUPABASE_URL = "https://txkhisrhpeeckghnmrnn.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_jzFJ6dX_hBP7XAtOKvt-9g_a-CgP--F";
-    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-</script>
-
 <script>
     function canteraApp() {
-        const STORAGE_KEY = 'cantera_fc_preview_demo_v1';
+        const STORAGE_KEY = 'cantera_fc_preview_v2';
 
-        // Datos ficticios únicamente para previsualización. No contienen información real.
         const alumnosBase = [
-            { ID_Alumno: 1, Nombre_Completo: "Alex Demo", Fecha_Nacimiento: "", Categoria: "Sub 10", Nombre_Tutor: "Tutor Demo", Telefono_Tutor: "", Correo_Tutor: "", Estatus: "Activo" },
-            { ID_Alumno: 2, Nombre_Completo: "Sam Prueba", Fecha_Nacimiento: "", Categoria: "Sub 13", Nombre_Tutor: "Tutor Demo", Telefono_Tutor: "", Correo_Tutor: "", Estatus: "Activo" },
-            { ID_Alumno: 3, Nombre_Completo: "Dani Ejemplo", Fecha_Nacimiento: "", Categoria: "Sub 9", Nombre_Tutor: "Familia Ejemplo", Telefono_Tutor: "", Correo_Tutor: "", Estatus: "Activo" },
-            { ID_Alumno: 4, Nombre_Completo: "Leo Demo", Fecha_Nacimiento: "", Categoria: "Sub 7", Nombre_Tutor: "Familia Ejemplo", Telefono_Tutor: "", Correo_Tutor: "", Estatus: "Activo" }
+            { ID_Alumno: 1, Nombre_Completo: "Alex Demo", Fecha_Nacimiento: "2016-05-14", Categoria: "Sub 10", Nombre_Tutor: "Tutor Demo", Telefono_Tutor: "222 100 0001", Correo_Tutor: "tutor.demo@ejemplo.com", Estatus: "Activo" },
+            { ID_Alumno: 2, Nombre_Completo: "Sam Prueba", Fecha_Nacimiento: "2013-08-22", Categoria: "Sub 13", Nombre_Tutor: "Tutor Demo", Telefono_Tutor: "222 100 0001", Correo_Tutor: "tutor.demo@ejemplo.com", Estatus: "Activo" },
+            { ID_Alumno: 3, Nombre_Completo: "Dani Ejemplo", Fecha_Nacimiento: "2017-03-10", Categoria: "Sub 9", Nombre_Tutor: "Familia Ejemplo", Telefono_Tutor: "222 100 0002", Correo_Tutor: "familia@ejemplo.com", Estatus: "Activo" },
+            { ID_Alumno: 4, Nombre_Completo: "Leo Demo", Fecha_Nacimiento: "2019-11-04", Categoria: "Sub 7", Nombre_Tutor: "Familia Ejemplo", Telefono_Tutor: "222 100 0002", Correo_Tutor: "familia@ejemplo.com", Estatus: "Activo" }
         ];
 
         return {
-            // Estado PWA y Nube Supabase
-            puedeInstalar: false,
-            nubeConectada: false,
-            sincronizando: false,
-            nubeEstado: 'Conectando a Supabase...',
-            saveTimer: null,
-
-            // Sesión y Roles
             sesion: {
-                autenticado: false, // Inicia en modo Admin para inspección inmediata; botón "Rol" permite probar el Login
+                autenticado: false,
                 rol: 'admin',
                 nombreUsuario: 'Cuerpo Técnico',
                 filtroTutor: ''
             },
             loginForm: {
                 rol: 'admin',
-                pin: '',
+                pin: '2468',
                 identificadorTutor: 'Tutor Demo',
                 error: ''
             },
 
-            tab: 'inicio', // Abre en Cuotas para mostrar la sincronización en vivo con Asistencias
-            categorias: ['Sub 6', 'Sub 7', 'Sub 9', 'Sub 10', 'Sub 13', 'Sub 15'],
-            semanasDisponibles: [
-                'Semana 1 (Nov 2026)',
-                'Semana 2 (Nov 2026)',
-                'Semana 3 (Nov 2026)',
-                'Semana 4 (Nov 2026)'
+            tab: 'inicio',
+            categorias: ['Sub 6', 'Sub 7', 'Sub 8', 'Sub 9', 'Sub 10', 'Sub 11', 'Sub 12', 'Sub 13', 'Sub 14', 'Sub 15'],
+            aniosDisponibles: [2026, 2027, 2028, 2029, 2030],
+            mesesNombres: [
+                { idx: 0, nombre: 'Enero' },
+                { idx: 1, nombre: 'Febrero' },
+                { idx: 2, nombre: 'Marzo' },
+                { idx: 3, nombre: 'Abril' },
+                { idx: 4, nombre: 'Mayo' },
+                { idx: 5, nombre: 'Junio' },
+                { idx: 6, nombre: 'Julio' },
+                { idx: 7, nombre: 'Agosto' },
+                { idx: 8, nombre: 'Septiembre' },
+                { idx: 9, nombre: 'Octubre' },
+                { idx: 10, nombre: 'Noviembre' },
+                { idx: 11, nombre: 'Diciembre' }
             ],
-            semanaSeleccionada: 'Semana 2 (Nov 2026)',
+            anioSeleccionado: new Date().getFullYear() >= 2026 ? new Date().getFullYear() : 2026,
+            mesSeleccionado: new Date().getMonth(),
+            semanaSeleccionada: '',
             toast: { visible: false, mensaje: '' },
 
-            // Alumnos
+            editandoCoach: false,
+            coachPerfil: {
+                nombre: 'Marcos Geovanni Garcia Rivera',
+                registroFmf: '2026-DTLD-04441',
+                especialidad: 'Entrenador de fútbol base',
+                notas: '',
+                foto: ''
+            },
+
             alumnos: [],
             search: '',
             categoriaFiltro: 'Todas',
             modalAbierto: false,
             editandoId: null,
-            formAlumno: { Nombre_Completo: '', Fecha_Nacimiento: '', Categoria: 'Sub 7', Nombre_Tutor: '', Telefono_Tutor: '', Correo_Tutor: '', Estatus: 'Activo' },
+            formAlumno: { Nombre_Completo: '', Fecha_Nacimiento: '', Categoria: 'Sub 8', Nombre_Tutor: '', Telefono_Tutor: '', Correo_Tutor: '', Estatus: 'Activo' },
 
-            // Asistencias por semana y día ('lunes' | 'miercoles')
             diaActivo: 'lunes',
             catAsistencia: 'Todas',
             asistenciasSemana: {},
 
-            // Cuotas sincronizadas por semana y día ('lunes' | 'miercoles')
+            diaCuotaActivo: 'lunes',
             costoPorSesion: 50,
             filtroCuota: 'Todos',
             cuotasSemana: {},
+            fechasSesiones: {},
 
-            // Progreso
             catProgreso: 'Todas',
             jugadorProgresoId: 1,
             progresoJugadores: {},
 
-            async init() {
-                // 1. Cargar respaldo local inmediato (funciona offline en cancha)
+            get nombreMesActual() {
+                const found = this.mesesNombres.find(m => Number(m.idx) === Number(this.mesSeleccionado));
+                return found ? found.nombre : 'Diciembre';
+            },
+
+            obtenerClavePeriodo() {
+                const mesStr = String(Number(this.mesSeleccionado) + 1).padStart(2, '0');
+                return `${this.anioSeleccionado}-${mesStr}`;
+            },
+
+            formatearISO(anio, mesIdx, dia) {
+                const m = String(Number(mesIdx) + 1).padStart(2, '0');
+                const d = String(Number(dia)).padStart(2, '0');
+                return `${anio}-${m}-${d}`;
+            },
+
+            calcularFechaDefectoDia(anio, mesIdx, targetDayOfWeek) {
+                const ultimoDia = new Date(Number(anio), Number(mesIdx) + 1, 0).getDate();
+                for (let d = 1; d <= ultimoDia; d++) {
+                    const fechaObj = new Date(Number(anio), Number(mesIdx), d);
+                    if (fechaObj.getDay() === targetDayOfWeek) {
+                        return this.formatearISO(anio, mesIdx, d);
+                    }
+                }
+                return this.formatearISO(anio, mesIdx, 1);
+            },
+
+            parsearFechaLocal(isoStr) {
+                if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+                    return new Date(Number(this.anioSeleccionado), Number(this.mesSeleccionado), 1);
+                }
+                const [y, m, d] = isoStr.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            },
+
+            formatearFechaCompleta(isoStr) {
+                const dt = this.parsearFechaLocal(isoStr);
+                const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                const mesesMinus = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                return `${dias[dt.getDay()]} ${dt.getDate()} de ${mesesMinus[dt.getMonth()]} ${dt.getFullYear()}`;
+            },
+
+            formatearFechaCorta(isoStr) {
+                const dt = this.parsearFechaLocal(isoStr);
+                const diasCortos = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+                const mesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+                return `${diasCortos[dt.getDay()]} ${dt.getDate()} ${mesesCortos[dt.getMonth()]}`;
+            },
+
+            get opcionesDiasMes() {
+                const anio = Number(this.anioSeleccionado);
+                const mes = Number(this.mesSeleccionado);
+                const totalDias = new Date(anio, mes + 1, 0).getDate();
+                const lista = [];
+                for (let d = 1; d <= totalDias; d++) {
+                    const iso = this.formatearISO(anio, mes, d);
+                    lista.push({
+                        fecha: iso,
+                        etiqueta: this.formatearFechaCompleta(iso)
+                    });
+                }
+                return lista;
+            },
+
+            getFechaSesion(diaSlot) {
+                const periodo = this.obtenerClavePeriodo();
+                if (this.fechasSesiones[periodo] && this.fechasSesiones[periodo][diaSlot]) {
+                    return this.fechasSesiones[periodo][diaSlot];
+                }
+                const targetDay = diaSlot === 'lunes' ? 1 : 3;
+                return this.calcularFechaDefectoDia(this.anioSeleccionado, this.mesSeleccionado, targetDay);
+            },
+
+            tieneFechaPersonalizada(diaSlot) {
+                const periodo = this.obtenerClavePeriodo();
+                const actual = this.getFechaSesion(diaSlot);
+                const targetDay = diaSlot === 'lunes' ? 1 : 3;
+                const defecto = this.calcularFechaDefectoDia(this.anioSeleccionado, this.mesSeleccionado, targetDay);
+                return Boolean(this.fechasSesiones[periodo] && this.fechasSesiones[periodo][diaSlot] && actual !== defecto);
+            },
+
+            actualizarFechaSesion(diaSlot, nuevaFecha) {
+                if (!nuevaFecha) return;
+                const periodo = this.obtenerClavePeriodo();
+                if (!this.fechasSesiones[periodo]) this.fechasSesiones[periodo] = {};
+                this.fechasSesiones[periodo][diaSlot] = nuevaFecha;
+                const partes = nuevaFecha.split('-').map(Number);
+                if (partes.length === 3 && !isNaN(partes[0]) && !isNaN(partes[1])) {
+                    this.anioSeleccionado = partes[0];
+                    this.mesSeleccionado = partes[1] - 1;
+                    this.semanaSeleccionada = this.obtenerClavePeriodo();
+                    this.asegurarSemana(this.semanaSeleccionada);
+                }
+                this.guardarEnStorage();
+                this.mostrarToast(`Sesión actualizada: ${this.formatearFechaCompleta(nuevaFecha)}`);
+            },
+
+            restablecerFechaSesion(diaSlot) {
+                const periodo = this.obtenerClavePeriodo();
+                if (this.fechasSesiones[periodo]) {
+                    delete this.fechasSesiones[periodo][diaSlot];
+                }
+                this.guardarEnStorage();
+                this.mostrarToast(`Fecha restablecida: ${this.formatearFechaCompleta(this.getFechaSesion(diaSlot))}`);
+            },
+
+            get etiquetaSesionActiva() {
+                return this.formatearFechaCompleta(this.getFechaSesion(this.diaActivo));
+            },
+
+            get etiquetaCuotaActiva() {
+                return this.formatearFechaCompleta(this.getFechaSesion(this.diaCuotaActivo));
+            },
+
+            cambiarPeriodo() {
+                this.semanaSeleccionada = this.obtenerClavePeriodo();
+                this.asegurarSemana(this.semanaSeleccionada);
+                this.guardarEnStorage();
+            },
+
+            init() {
+                this.semanaSeleccionada = this.obtenerClavePeriodo();
                 const guardado = localStorage.getItem(STORAGE_KEY);
                 if (guardado) {
                     try {
@@ -1022,7 +1326,9 @@
                         this.alumnos = data.alumnos || alumnosBase;
                         this.asistenciasSemana = data.asistenciasSemana || {};
                         this.cuotasSemana = data.cuotasSemana || {};
+                        this.fechasSesiones = data.fechasSesiones || {};
                         this.progresoJugadores = data.progresoJugadores || {};
+                        if (data.coachPerfil) this.coachPerfil = { ...this.coachPerfil, ...data.coachPerfil };
                         if (typeof data.costoPorSesion === 'number') this.costoPorSesion = data.costoPorSesion;
                     } catch (e) {
                         this.alumnos = [...alumnosBase];
@@ -1033,149 +1339,89 @@
 
                 this.alumnos.forEach(a => this.asegurarProgresoAlumno(a.ID_Alumno));
                 this.asegurarSemana(this.semanaSeleccionada);
-
-                if (window.deferredPWA) this.puedeInstalar = true;
-                window.addEventListener('pwa-ready', () => { this.puedeInstalar = true; });
-
-                // 2. Sincronizar con Supabase en la nube
-                await this.cargarDesdeSupabase();
-                this.suscribirTiempoReal();
-            },
-
-            async instalarPWA() {
-                if (!window.deferredPWA) return;
-                window.deferredPWA.prompt();
-                const { outcome } = await window.deferredPWA.userChoice;
-                if (outcome === 'accepted') {
-                    this.puedeInstalar = false;
-                    this.mostrarToast('¡App Cantera FC instalada!');
-                }
-                window.deferredPWA = null;
-            },
-
-            obtenerPayloadEstado() {
-                return {
-                    alumnos: this.alumnos,
-                    asistenciasSemana: this.asistenciasSemana,
-                    cuotasSemana: this.cuotasSemana,
-                    progresoJugadores: this.progresoJugadores,
-                    costoPorSesion: this.costoPorSesion
-                };
-            },
-
-            aplicarPayloadEstado(data) {
-                if (!data) return;
-                if (Array.isArray(data.alumnos) && data.alumnos.length > 0) this.alumnos = data.alumnos;
-                if (data.asistenciasSemana) this.asistenciasSemana = data.asistenciasSemana;
-                if (data.cuotasSemana) this.cuotasSemana = data.cuotasSemana;
-                if (data.progresoJugadores) this.progresoJugadores = data.progresoJugadores;
-                if (typeof data.costoPorSesion === 'number') this.costoPorSesion = data.costoPorSesion;
-                this.alumnos.forEach(a => this.asegurarProgresoAlumno(a.ID_Alumno));
-                this.asegurarSemana(this.semanaSeleccionada);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.obtenerPayloadEstado()));
-            },
-
-            async cargarDesdeSupabase() {
-                if (!window.supabaseClient) return;
-                this.sincronizando = true;
-                try {
-                    const { data, error } = await window.supabaseClient
-                        .from('cantera_estado')
-                        .select('datos')
-                        .eq('id', 'club_principal')
-                        .maybeSingle();
-
-                    if (error) throw error;
-
-                    if (data && data.datos) {
-                        this.aplicarPayloadEstado(data.datos);
-                    } else {
-                        // Si la nube aún está vacía, subir los datos iniciales
-                        await this.subirASupabase();
-                    }
-                    this.nubeConectada = true;
-                    this.nubeEstado = 'Conectado a Supabase Cloud';
-                } catch (err) {
-                    console.error('Error Supabase:', err);
-                    this.nubeConectada = false;
-                    this.nubeEstado = 'Modo sin conexión (guardado local)';
-                } finally {
-                    this.sincronizando = false;
-                }
-            },
-
-            async subirASupabase() {
-                if (!window.supabaseClient) return;
-                this.sincronizando = true;
-                try {
-                    const { error } = await window.supabaseClient
-                        .from('cantera_estado')
-                        .upsert({
-                            id: 'club_principal',
-                            datos: this.obtenerPayloadEstado(),
-                            actualizado_en: new Date().toISOString()
-                        }, { onConflict: 'id' });
-
-                    if (error) throw error;
-                    this.nubeConectada = true;
-                    this.nubeEstado = 'Sincronizado en Supabase';
-                } catch (err) {
-                    console.error('Error guardando en Supabase:', err);
-                    this.nubeConectada = false;
-                    this.nubeEstado = 'Error de red - Guardado local';
-                } finally {
-                    this.sincronizando = false;
-                }
-            },
-
-            suscribirTiempoReal() {
-                if (!window.supabaseClient) return;
-                window.supabaseClient
-                    .channel('cantera-sync')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'cantera_estado', filter: 'id=eq.club_principal' }, (payload) => {
-                        if (payload.new && payload.new.datos) {
-                            this.aplicarPayloadEstado(payload.new.datos);
-                        }
-                    })
-                    .subscribe();
             },
 
             guardarEnStorage() {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.obtenerPayloadEstado()));
-                clearTimeout(this.saveTimer);
-                this.saveTimer = setTimeout(() => {
-                    this.subirASupabase();
-                }, 400);
-            },
-
-            cambiarSemana(sem) {
-                this.semanaSeleccionada = sem;
-                this.asegurarSemana(sem);
-                this.guardarEnStorage();
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        alumnos: this.alumnos,
+                        asistenciasSemana: this.asistenciasSemana,
+                        cuotasSemana: this.cuotasSemana,
+                        fechasSesiones: this.fechasSesiones,
+                        progresoJugadores: this.progresoJugadores,
+                        coachPerfil: this.coachPerfil,
+                        costoPorSesion: this.costoPorSesion
+                    }));
+                } catch (e) {
+                    // Ignorar en entornos sin localStorage persistente
+                }
             },
 
             asegurarSemana(sem) {
+                if (!sem) sem = this.obtenerClavePeriodo();
                 if (!this.asistenciasSemana[sem]) this.asistenciasSemana[sem] = {};
                 if (!this.cuotasSemana[sem]) this.cuotasSemana[sem] = {};
 
                 this.alumnos.forEach((a, idx) => {
                     if (!this.asistenciasSemana[sem][a.ID_Alumno]) {
-                        // Por defecto todos Presentes ('P'), excepto 2 casos de demostración para visualizar la regla de Falta -> Sin Cobro
                         this.asistenciasSemana[sem][a.ID_Alumno] = {
-                            lunes: idx === 7 ? 'F' : 'P',
-                            miercoles: idx === 11 ? 'F' : 'P'
+                            lunes: idx === 3 ? 'F' : 'P',
+                            miercoles: 'P'
                         };
                     }
                     if (!this.cuotasSemana[sem][a.ID_Alumno]) {
                         this.cuotasSemana[sem][a.ID_Alumno] = {
-                            lunes: idx < 6 ? 'Pagado' : 'Pendiente',
-                            miercoles: idx < 4 ? 'Pagado' : 'Pendiente'
+                            lunes: idx === 0 ? 'Pagado' : 'Pendiente',
+                            miercoles: 'Pendiente'
                         };
                     }
                 });
             },
 
-            // --- ROLES ---
+            sugerirCategoriaPorFecha(fechaStr) {
+                if (!fechaStr) return;
+                const partes = fechaStr.split('-');
+                if (partes.length < 1) return;
+                const anioNac = parseInt(partes[0], 10);
+                if (isNaN(anioNac)) return;
+                const edad = Number(this.anioSeleccionado) - anioNac;
+                if (edad <= 6) this.formAlumno.Categoria = 'Sub 6';
+                else if (edad === 7) this.formAlumno.Categoria = 'Sub 7';
+                else if (edad === 8) this.formAlumno.Categoria = 'Sub 8';
+                else if (edad === 9) this.formAlumno.Categoria = 'Sub 9';
+                else if (edad === 10) this.formAlumno.Categoria = 'Sub 10';
+                else if (edad === 11) this.formAlumno.Categoria = 'Sub 11';
+                else if (edad === 12) this.formAlumno.Categoria = 'Sub 12';
+                else if (edad === 13) this.formAlumno.Categoria = 'Sub 13';
+                else if (edad === 14) this.formAlumno.Categoria = 'Sub 14';
+                else this.formAlumno.Categoria = 'Sub 15';
+                this.mostrarToast(`Categoría sugerida: ${this.formAlumno.Categoria}`);
+            },
+
+            subirFotoCoach(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.coachPerfil.foto = e.target.result;
+                    this.guardarEnStorage();
+                    this.mostrarToast('Foto de perfil cargada');
+                };
+                reader.readAsDataURL(file);
+            },
+
+            quitarFotoCoach() {
+                this.coachPerfil.foto = '';
+                this.guardarEnStorage();
+                this.mostrarToast('Foto de perfil eliminada');
+            },
+
+            guardarPerfilCoach() {
+                this.editandoCoach = false;
+                this.guardarEnStorage();
+                this.mostrarToast('Datos del entrenador guardados');
+            },
+
             get esAdmin() {
                 return this.sesion.rol === 'admin';
             },
@@ -1194,12 +1440,12 @@
                 this.loginForm.error = '';
                 if (this.loginForm.rol === 'admin') {
                     if (this.loginForm.pin.trim() !== '2468') {
-                        this.loginForm.error = 'PIN incorrecto. Verifica tus datos e inténtalo nuevamente.';
+                        this.loginForm.error = 'PIN incorrecto. Usa 2468 para probar.';
                         return;
                     }
                     this.sesion = { autenticado: true, rol: 'admin', nombreUsuario: 'Cuerpo Técnico', filtroTutor: '' };
                     this.tab = 'inicio';
-                    this.mostrarToast('Acceso concedido: Entrenador / Admin');
+                    this.mostrarToast('Bienvenido Coach Marcos Geovanni');
                 } else {
                     const q = this.loginForm.identificadorTutor.trim();
                     if (!q) {
@@ -1225,7 +1471,6 @@
                 this.loginForm.error = '';
             },
 
-            // --- ASISTENCIAS ---
             getEstadoAsistencia(id, dia) {
                 this.asegurarSemana(this.semanaSeleccionada);
                 return this.asistenciasSemana[this.semanaSeleccionada][id][dia] || 'P';
@@ -1235,11 +1480,12 @@
             },
             marcarAsistencia(id, estado) {
                 this.asegurarSemana(this.semanaSeleccionada);
-                this.asistenciasSemana[this.semanaSeleccionada][id][this.diaActivo] = estado;
+                const val = estado === 'F' ? 'F' : 'P';
+                this.asistenciasSemana[this.semanaSeleccionada][id][this.diaActivo] = val;
                 this.guardarEnStorage();
-                if (estado === 'F') {
+                if (val === 'F') {
                     const nomDia = this.diaActivo === 'lunes' ? 'Lunes' : 'Miércoles';
-                    this.mostrarToast(`Falta registrada (${nomDia}): cuota exenta`);
+                    this.mostrarToast(`Falta registrada (${nomDia}): sin cobro`);
                 }
             },
             marcarTodosPresentes() {
@@ -1248,26 +1494,25 @@
                     this.asistenciasSemana[this.semanaSeleccionada][a.ID_Alumno][this.diaActivo] = 'P';
                 });
                 this.guardarEnStorage();
-                this.mostrarToast(`Todos marcados Presentes (${this.catAsistencia})`);
+                this.mostrarToast(`Todos marcados como Asistió (${this.catAsistencia})`);
             },
             guardarAsistenciaConfirmacion() {
                 this.guardarEnStorage();
-                const { presentes, retardos, faltas } = this.resumenAsistencia;
-                this.mostrarToast(`Asistencia guardada: ${presentes} P • ${retardos} R • ${faltas} F`);
+                const { presentes, faltas } = this.resumenAsistencia;
+                this.mostrarToast(`Guardado: ${presentes} Asistencias • ${faltas} Faltas`);
             },
             get alumnosAsistenciaFiltrados() {
                 return this.alumnosVisibles.filter(a => !this.esAdmin || this.catAsistencia === 'Todas' || a.Categoria === this.catAsistencia);
             },
             get resumenAsistencia() {
                 this.asegurarSemana(this.semanaSeleccionada);
-                let presentes = 0, retardos = 0, faltas = 0;
+                let presentes = 0, faltas = 0;
                 this.alumnosAsistenciaFiltrados.forEach(a => {
                     const est = this.getEstadoAsistencia(a.ID_Alumno, this.diaActivo);
-                    if (est === 'P') presentes++;
-                    else if (est === 'R') retardos++;
-                    else if (est === 'F') faltas++;
+                    if (est === 'F') faltas++;
+                    else presentes++;
                 });
-                return { presentes, retardos, faltas };
+                return { presentes, faltas };
             },
             get porcentajeAsistenciaSemana() {
                 const lista = this.alumnosVisibles;
@@ -1282,77 +1527,47 @@
                 return Math.round((asistencias / totalSesiones) * 100);
             },
 
-            // --- CUOTAS SINCRONIZADAS CON ASISTENCIAS ---
             getCuotaDia(id, dia) {
                 this.asegurarSemana(this.semanaSeleccionada);
-                return this.cuotasSemana[this.semanaSeleccionada][id][dia];
+                return this.cuotasSemana[this.semanaSeleccionada][id][dia] || 'Pendiente';
             },
             togglePagoDia(id, dia) {
                 if (this.esFaltaEnDia(id, dia)) return;
                 this.asegurarSemana(this.semanaSeleccionada);
-                const actual = this.cuotasSemana[this.semanaSeleccionada][id][dia];
+                const actual = this.cuotasSemana[this.semanaSeleccionada][id][dia] || 'Pendiente';
                 const nuevo = actual === 'Pagado' ? 'Pendiente' : 'Pagado';
                 this.cuotasSemana[this.semanaSeleccionada][id][dia] = nuevo;
                 this.guardarEnStorage();
                 const nomDia = dia === 'lunes' ? 'Lunes' : 'Miércoles';
-                this.mostrarToast(`Cuota ${nomDia}: ${nuevo}`);
-            },
-            calcularPagadoAlumnoSemana(id) {
-                let total = 0;
-                if (!this.esFaltaEnDia(id, 'lunes') && this.getCuotaDia(id, 'lunes') === 'Pagado') {
-                    total += Number(this.costoPorSesion || 0);
-                }
-                if (!this.esFaltaEnDia(id, 'miercoles') && this.getCuotaDia(id, 'miercoles') === 'Pagado') {
-                    total += Number(this.costoPorSesion || 0);
-                }
-                return total;
-            },
-            calcularCorrespondienteAlumnoSemana(id) {
-                let total = 0;
-                if (!this.esFaltaEnDia(id, 'lunes')) total += Number(this.costoPorSesion || 0);
-                if (!this.esFaltaEnDia(id, 'miercoles')) total += Number(this.costoPorSesion || 0);
-                return total;
+                this.mostrarToast(`Sesión ${nomDia}: ${nuevo}`);
             },
             get alumnosCuotasFiltrados() {
                 this.asegurarSemana(this.semanaSeleccionada);
+                const dia = this.diaCuotaActivo;
                 return this.alumnosVisibles.filter(a => {
-                    const faltaLun = this.esFaltaEnDia(a.ID_Alumno, 'lunes');
-                    const faltaMie = this.esFaltaEnDia(a.ID_Alumno, 'miercoles');
-                    const pendLun = !faltaLun && this.getCuotaDia(a.ID_Alumno, 'lunes') === 'Pendiente';
-                    const pendMie = !faltaMie && this.getCuotaDia(a.ID_Alumno, 'miercoles') === 'Pendiente';
-
-                    if (this.filtroCuota === 'Con_Pendientes') return pendLun || pendMie;
-                    if (this.filtroCuota === 'Al_Corriente') return !pendLun && !pendMie;
-                    if (this.filtroCuota === 'Con_Faltas') return faltaLun || faltaMie;
+                    const falta = this.esFaltaEnDia(a.ID_Alumno, dia);
+                    const estado = this.getCuotaDia(a.ID_Alumno, dia);
+                    if (this.filtroCuota === 'Pendiente') return !falta && estado === 'Pendiente';
+                    if (this.filtroCuota === 'Pagado') return !falta && estado === 'Pagado';
+                    if (this.filtroCuota === 'Ausente') return falta;
                     return true;
                 });
             },
-            get resumenCuotasSemana() {
+            get resumenCuotaDia() {
                 this.asegurarSemana(this.semanaSeleccionada);
-                let lunesPagados = 0, lunesActivos = 0;
-                let miercolesPagados = 0, miercolesActivos = 0;
-                let sesionesPendientes = 0;
-
+                const dia = this.diaCuotaActivo;
+                let pagados = 0, activos = 0, pendientes = 0;
                 this.alumnosVisibles.forEach(a => {
-                    // Lunes
-                    if (!this.esFaltaEnDia(a.ID_Alumno, 'lunes')) {
-                        lunesActivos++;
-                        if (this.getCuotaDia(a.ID_Alumno, 'lunes') === 'Pagado') lunesPagados++;
-                        else sesionesPendientes++;
-                    }
-                    // Miércoles
-                    if (!this.esFaltaEnDia(a.ID_Alumno, 'miercoles')) {
-                        miercolesActivos++;
-                        if (this.getCuotaDia(a.ID_Alumno, 'miercoles') === 'Pagado') miercolesPagados++;
-                        else sesionesPendientes++;
+                    if (!this.esFaltaEnDia(a.ID_Alumno, dia)) {
+                        activos++;
+                        if (this.getCuotaDia(a.ID_Alumno, dia) === 'Pagado') pagados++;
+                        else pendientes++;
                     }
                 });
-
-                const totalRecaudado = (lunesPagados + miercolesPagados) * Number(this.costoPorSesion || 0);
-                return { lunesPagados, lunesActivos, miercolesPagados, miercolesActivos, sesionesPendientes, totalRecaudado };
+                const totalDia = pagados * Number(this.costoPorSesion || 0);
+                return { pagados, activos, pendientes, totalDia };
             },
 
-            // --- PROGRESO ---
             asegurarProgresoAlumno(id) {
                 if (!this.progresoJugadores[id]) {
                     this.progresoJugadores[id] = {
@@ -1402,7 +1617,6 @@
                 this.mostrarToast(`Avances de ${this.jugadorSeleccionadoObj.Nombre_Completo} guardados`);
             },
 
-            // --- ALUMNOS Y EXPORTACIONES ---
             get alumnosFiltrados() {
                 return this.alumnosVisibles.filter(a => {
                     const q = this.search.toLowerCase();
@@ -1423,7 +1637,7 @@
             },
             abrirModalNuevo() {
                 this.editandoId = null;
-                this.formAlumno = { Nombre_Completo: '', Fecha_Nacimiento: '', Categoria: 'Sub 7', Nombre_Tutor: '', Telefono_Tutor: '', Correo_Tutor: '', Estatus: 'Activo' };
+                this.formAlumno = { Nombre_Completo: '', Fecha_Nacimiento: '', Categoria: 'Sub 8', Nombre_Tutor: '', Telefono_Tutor: '', Correo_Tutor: '', Estatus: 'Activo' };
                 this.modalAbierto = true;
             },
             abrirEditarAlumno(alumno) {
@@ -1450,44 +1664,6 @@
                 this.guardarEnStorage();
                 this.modalAbierto = false;
             },
-            exportarCSV() {
-                const headers = ['ID', 'Nombre_Completo', 'Categoria', 'Tutor', 'Telefono', 'Estatus', 'Progreso_%', 'Cuota_Lunes', 'Cuota_Miercoles'];
-                const rows = this.alumnos.map(a => [
-                    a.ID_Alumno,
-                    `"${a.Nombre_Completo}"`,
-                    a.Categoria,
-                    `"${a.Nombre_Tutor || 'No registrado'}"`,
-                    `"${a.Telefono_Tutor || ''}"`,
-                    a.Estatus,
-                    this.calcularPromedioJugador(a.ID_Alumno) + '%',
-                    this.esFaltaEnDia(a.ID_Alumno, 'lunes') ? 'Ausente (Sin cobro)' : this.getCuotaDia(a.ID_Alumno, 'lunes'),
-                    this.esFaltaEnDia(a.ID_Alumno, 'miercoles') ? 'Ausente (Sin cobro)' : this.getCuotaDia(a.ID_Alumno, 'miercoles')
-                ]);
-                const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-                this.descargarArchivo(csv, `Cantera_FC_${this.semanaSeleccionada.replace(/\s+/g, '_')}.csv`, 'text/csv;charset=utf-8;');
-                this.mostrarToast('Archivo CSV descargado');
-            },
-            exportarJSON() {
-                const payload = JSON.stringify({
-                    club: 'Cantera FC',
-                    exportado: new Date().toISOString(),
-                    alumnos: this.alumnos,
-                    asistenciasSemana: this.asistenciasSemana,
-                    cuotasSemana: this.cuotasSemana,
-                    progresoJugadores: this.progresoJugadores
-                }, null, 2);
-                this.descargarArchivo(payload, `Cantera_FC_Backup.json`, 'application/json');
-                this.mostrarToast('Respaldo JSON descargado');
-            },
-            descargarArchivo(contenido, nombre, tipo) {
-                const blob = new Blob([contenido], { type: tipo });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = nombre;
-                a.click();
-                URL.revokeObjectURL(url);
-            },
             mostrarToast(msg) {
                 this.toast.mensaje = msg;
                 this.toast.visible = true;
@@ -1498,3 +1674,4 @@
 </script>
 </body>
 </html>
+```
