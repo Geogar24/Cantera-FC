@@ -1381,7 +1381,7 @@
                 if (this.esAdmin) return this.alumnos;
                 const q = this.sesion.filtroTutor.toLowerCase().trim();
                 return this.alumnos.filter(a =>
-                    a.Nombre_Tutor && a.Nombre_Tutor.toLowerCase().includes(q)
+                    a.Nombre_Tutor && a.Nombre_Tutor.trim().toLowerCase() === q
                 );
             },
             iniciarSesion() {
@@ -1401,13 +1401,13 @@
                         return;
                     }
                     const coincidencias = this.alumnos.filter(a =>
-                        a.Nombre_Tutor && a.Nombre_Tutor.toLowerCase().includes(q.toLowerCase())
+                        a.Nombre_Tutor && a.Nombre_Tutor.trim().toLowerCase() === q.toLowerCase()
                     );
                     if (!coincidencias.length) {
-                        this.loginForm.error = 'No se encontraron alumnos vinculados a ese tutor.';
+                        this.loginForm.error = 'Acceso denegado: el nombre del tutor no está registrado.';
                         return;
                     }
-                    const nombreReal = coincidencias[0].Nombre_Tutor;
+                    const nombreReal = coincidencias[0].Nombre_Tutor.trim();
                     this.sesion = { autenticado: true, rol: 'tutor', nombreUsuario: nombreReal, filtroTutor: nombreReal };
                     this.jugadorProgresoId = coincidencias[0].ID_Alumno;
                     this.tab = 'inicio';
