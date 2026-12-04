@@ -97,7 +97,7 @@
         });
     </script>
 </head>
-<body x-data="canteraApp()">
+<body x-data="canteraApp()" x-init="init()">
 
 <div class="app-shell">
 
@@ -1189,6 +1189,14 @@
 
                 await this.cargarDesdeSupabase();
                 this.suscribirTiempoReal();
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        this.cargarDesdeSupabase();
+                    }
+                });
+                window.addEventListener('focus', () => {
+                    this.cargarDesdeSupabase();
+                });
             },
 
             async instalarPWA() {
@@ -1358,6 +1366,16 @@
                 this.mostrarToast('Datos del entrenador guardados');
             },
 
+            normalizarTexto(str) {
+                return (str || '')
+                    .toString()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .trim()
+                    .replace(/\s+/g, ' ');
+            },
+
             get esAdmin() {
                 return this.sesion.rol === 'admin';
             },
@@ -1367,10 +1385,12 @@
             },
             get alumnosVisibles() {
                 if (this.esAdmin) return this.alumnos;
-                const q = this.sesion.filtroTutor.toLowerCase().trim();
-                return this.alumnos.filter(a =>
-                    a.Nombre_Tutor && a.Nombre_Tutor.trim().toLowerCase() === q
-                );
+                const q = this.normalizarTexto(this.sesion.filtroTutor);
+                if (!q) return [];
+                return this.alumnos.filter(a => {
+                    const tutorNorm = this.normalizarTexto(a.Nombre_Tutor);
+                    return tutorNorm && (tutorNorm === q || tutorNorm.includes(q) || q.includes(tutorNorm));
+                });
             },
             iniciarSesion() {
                 this.loginForm.error = '';
@@ -1383,14 +1403,21 @@
                     this.tab = 'inicio';
                     this.mostrarToast('Acceso concedido: Entrenador / Admin');
                 } else {
-                    const q = this.loginForm.identificadorTutor.trim();
+                    const qRaw = this.loginForm.identificadorTutor.trim();
+                    const q = this.normalizarTexto(qRaw);
                     if (!q) {
                         this.loginForm.error = 'Selecciona o escribe el nombre del tutor.';
                         return;
                     }
-                    const coincidencias = this.alumnos.filter(a =>
-                        a.Nombre_Tutor && a.Nombre_Tutor.trim().toLowerCase() === q.toLowerCase()
+                    let coincidencias = this.alumnos.filter(a =>
+                        a.Nombre_Tutor && this.normalizarTexto(a.Nombre_Tutor) === q
                     );
+                    if (!coincidencias.length) {
+                        coincidencias = this.alumnos.filter(a => {
+                            const tutorNorm = this.normalizarTexto(a.Nombre_Tutor);
+                            return tutorNorm && (tutorNorm.includes(q) || q.includes(tutorNorm));
+                        });
+                    }
                     if (!coincidencias.length) {
                         this.loginForm.error = 'Acceso denegado: el nombre del tutor no está registrado.';
                         return;
