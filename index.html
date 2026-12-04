@@ -1180,6 +1180,7 @@
                     try {
                         const data = JSON.parse(guardado);
                         this.alumnos = data.alumnos || alumnosBase;
+                        this.fechasSesion = data.fechasSesion || {};
                         this.asistenciasSemana = data.asistenciasSemana || {};
                         this.cuotasSemana = data.cuotasSemana || {};
                         this.progresoJugadores = data.progresoJugadores || {};
@@ -1227,6 +1228,7 @@
             aplicarPayloadEstado(data) {
                 if (!data) return;
                 if (Array.isArray(data.alumnos) && data.alumnos.length > 0) this.alumnos = data.alumnos;
+                if (data.fechasSesion) this.fechasSesion = data.fechasSesion;
                 if (data.asistenciasSemana) this.asistenciasSemana = data.asistenciasSemana;
                 if (data.cuotasSemana) this.cuotasSemana = data.cuotasSemana;
                 if (data.progresoJugadores) this.progresoJugadores = data.progresoJugadores;
@@ -1626,8 +1628,7 @@
                     this.esFaltaEnDia(a.ID_Alumno, 'lunes') ? 'Sin cobro (Falta)' : this.getCuotaDia(a.ID_Alumno, 'lunes'),
                     this.esFaltaEnDia(a.ID_Alumno, 'miercoles') ? 'Sin cobro (Falta)' : this.getCuotaDia(a.ID_Alumno, 'miercoles')
                 ]);
-                const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('
-');
+                const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
                 this.descargarArchivo(csv, `Cantera_FC_${this.semanaSeleccionada || 'periodo'}.csv`, 'text/csv;charset=utf-8;');
                 this.mostrarToast('Archivo CSV descargado');
             },
